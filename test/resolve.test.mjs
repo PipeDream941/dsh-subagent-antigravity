@@ -6,6 +6,7 @@ import { join } from 'node:path'
 
 import {
     INSTALL_HINT,
+    WINDOWS_INSTALL_HINT,
     executableNames,
     isExecutableFile,
     resolveAgyCommand,
@@ -121,4 +122,35 @@ test('isExecutableFile rejects directories, missing and non-executable files', (
     assert.equal(isExecutableFile(plain, { platform: 'darwin' }), false)
     const stub = executableStub(dir, 'agy')
     assert.equal(isExecutableFile(stub, { platform: 'darwin' }), true)
+})
+
+test('win32 search space includes the official %LOCALAPPDATA%\\agy\\bin install', () => {
+    const home = 'C:\\Users\\example'
+    const localAppData = 'C:\\Users\\example\\AppData\\Local'
+    const dirs = searchDirectories({
+        env: { LOCALAPPDATA: localAppData, APPDATA: 'C:\\Users\\example\\AppData\\Roaming', PATH: '' },
+        home,
+        platform: 'win32',
+    })
+    assert.equal(dirs.includes(join(localAppData, 'agy', 'bin')), true)
+    assert.equal(dirs.includes(join(home, 'AppData', 'Local', 'agy', 'bin')), true)
+})
+
+test('win32 auto-detects the CLI in %LOCALAPPDATA%\\agy\\bin without PATH', () => {
+    const home = temporaryRoot('win-localappdata')
+    const localAppData = join(home, 'AppData', 'Local')
+    const stub = executableStub(join(localAppData, 'agy', 'bin'), 'agy.exe')
+    const resolved = resolveAgyCommand({
+        env: { LOCALAPPDATA: localAppData, PATH: '' },
+        home,
+        platform: 'win32',
+    })
+    assert.deepEqual(resolved, { ok: true, command: stub, source: 'search' })
+})
+
+test('win32 missing-CLI error prints the PowerShell install command', () => {
+    const resolved = resolveAgyCommand({ env: { PATH: '' }, home: temporaryRoot('win-missing'), platform: 'win32' })
+    assert.equal(resolved.ok, false)
+    assert.match(resolved.error, new RegExp(WINDOWS_INSTALL_HINT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+    assert.notEqual(WINDOWS_INSTALL_HINT, INSTALL_HINT)
 })

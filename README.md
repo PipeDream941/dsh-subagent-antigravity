@@ -17,7 +17,8 @@ and returns only its final answer.
 It has the same shape as the official Codex subagent (`subagent_codex`) and the
 Claude Code subagent (`subagent_claude_code`), but the backend is Antigravity, so
 it needs **no separate Gemini API key**: it uses your signed-in Antigravity Google
-account subscription and can drive **Gemini 4 Argon** (`gemini-4-argon-low/medium/high`).
+account subscription and can drive the current frontier Gemini models
+(`agy models` lists the live catalogue for your account).
 
 > Community plugin; not affiliated with Google. The Antigravity CLI is Google's
 > official CLI — this plugin only drives it from DSH.
@@ -73,7 +74,7 @@ curl -fsSL https://antigravity.google/cli/install.sh | bash
 # irm https://antigravity.google/cli/install.ps1 | iex
 
 agy --version      # expect 1.4.2+
-agy models         # lists the models your account can use (incl. gemini-4-argon-*)
+agy models         # lists the models your account can use
 ```
 
 Sign-in is shared across local Antigravity surfaces; if the app is already signed
@@ -130,7 +131,7 @@ Override the `subagent-antigravity` entry's `config` in a profile patch:
 |---|---|---|
 | `providerName` | `antigravity` | name registered on `ctx.subagents`; unique per profile |
 | `command` | empty (auto-detect) | path to `agy`; empty searches `PATH`, `~/.local/bin`, `/opt/homebrew/bin`, `/usr/local/bin`, … |
-| `model` | `gemini-4-argon-medium` | fixed model; `agy models` lists the live catalogue (`gemini-4-argon-*`, `gemini-3.8-flash-*`, `claude-*-5-5-*`, …) |
+| `model` | `gemini-4-neon-high` | fixed model; `agy models` lists the live catalogue. The catalogue rotates per account, so treat the default as a starting point and update it if the CLI rejects it. |
 | `effort` | empty | `low` / `medium` / `high` / `xhigh` / `max` |
 | `mode` | empty | `accept-edits` / `auto` / `plan` (read-only) |
 | `skipPermissions` | `true` | pass `--dangerously-skip-permissions` so an unattended child can edit/run; with `false`, headless cannot prompt and write tools are auto-denied |
@@ -145,7 +146,7 @@ Example — Gemini 4 Argon High, read-only:
 ```yaml
 - id: subagent-antigravity
   config:
-    model: gemini-4-argon-high
+    model: gemini-4-neon-high
     mode: plan
     skipPermissions: false
 ```
