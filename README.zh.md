@@ -15,7 +15,7 @@ kind: "package-bundle"
 
 它和官方 Codex 子智能体（`subagent_codex`）、Claude Code 子智能体（`subagent_claude_code`）是同一形态，
 但后端换成 Antigravity —— 因此**不需要单独的 Gemini API key**，直接使用你已登录的 Antigravity
-Google 账号订阅额度，并且**可以用上 Gemini 4 Argon**（`gemini-4-argon-low/medium/high`）。
+Google 账号订阅额度，并且**可以用上当前最强的 Gemini 模型**（`agy models` 会列出你账号可用的完整清单）。
 
 > 这是一个社区插件，与 Google 无关。Antigravity CLI 是 Google 的官方 CLI，本插件只负责在 DSH 里安全地驱动它。
 
@@ -26,7 +26,7 @@ Google 账号订阅额度，并且**可以用上 Gemini 4 Argon**（`gemini-4-ar
   Gemini 4 API 也尚未作为公开 API 提供。
 - **Antigravity 已经支持 Gemini 4 Argon**：Google 官方公告 Gemini 4 Argon 面向 Google AI Pro / Ultra
   订阅用户在 Antigravity（App / CLI / IDE / SDK）提供。`agy models` 会实时列出你账号可用的模型，
-  包括 `gemini-4-argon-*`、Gemini 3.8 Flash、Claude Opus/Sonnet 5.5、GPT-OSS 等。
+  包括你账号实际可用的全部模型（Gemini 4 系列、Claude Opus/Sonnet 5.5 等）。
 - 所以"像 Codex 一样调用 Gemini 4"的正确后端是 **Antigravity CLI**，而不是 Gemini CLI。
   （如果你更希望接 Gemini CLI，另有 `dsh-subagent-gemini` 插件，等 Gemini CLI 支持 Gemini 4 后同样可用。）
 
@@ -69,7 +69,7 @@ curl -fsSL https://antigravity.google/cli/install.sh | bash
 # irm https://antigravity.google/cli/install.ps1 | iex
 
 agy --version      # 应输出版本号（1.4.2+）
-agy models         # 应列出你账号可用的模型（含 gemini-4-argon-*）
+agy models         # 应列出你账号可用的模型
 ```
 
 登录：Antigravity 的登录态在本地各入口间共享；如果 App 已登录，`agy` 通常直接可用。
@@ -122,7 +122,7 @@ dsh plugin --profile desktop add dsh-subagent-antigravity
 |---|---|---|
 | `providerName` | `antigravity` | 注册到 `ctx.subagents` 的名字，同 profile 内唯一 |
 | `command` | 空（自动查找） | `agy` 可执行文件路径；留空按 `PATH` → `~/.local/bin` → `/opt/homebrew/bin` → `/usr/local/bin` 查找 |
-| `model` | `gemini-4-argon-medium` | 固定模型；用 `agy models` 查看完整清单（`gemini-4-argon-low/medium/high`、`gemini-3.8-flash-*`、`claude-*-5-5-*` 等） |
+| `model` | `gemini-4-neon-high` | 固定模型；用 `agy models` 查看完整清单。模型目录会随账号轮换，默认值只是起点，被 CLI 拒绝时按清单改。 |
 | `effort` | 空 | 推理强度：`low` / `medium` / `high` / `xhigh` / `max` |
 | `mode` | 空 | 执行模式：`accept-edits` / `auto` / `plan`（`plan` 为只读） |
 | `skipPermissions` | `true` | 传 `--dangerously-skip-permissions`，让子智能体在无人值守下自主改文件/跑命令；设为 `false` 时 headless 无法弹审批，写操作会被自动拒绝 |
@@ -137,7 +137,7 @@ dsh plugin --profile desktop add dsh-subagent-antigravity
 ```yaml
 - id: subagent-antigravity
   config:
-    model: gemini-4-argon-high
+    model: gemini-4-neon-high
     mode: plan
     skipPermissions: false
 ```
